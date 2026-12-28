@@ -1,0 +1,29 @@
+{
+  "name": "myanmar-recipes",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Myanmar recipe catalog and ingredient matching database",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5173 --strictPort",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "db:setup": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/setup-local.ps1",
+    "db:start": "supabase start",
+    "db:stop": "supabase stop",
+    "db:status": "supabase status",
+    "db:seed": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/seed-local.ps1",
+    "db:test": "supabase test db",
+    "db:push:preview": "supabase db push --dry-run"
+  },
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "devDependencies": {
+    "supabase": "3.8.0",
+    "vite": "8.4.6"
+  },
+  "dependencies": {
+    "@fontsource/fraunces": "6.0.1",
+    "@fontsource/noto-sans-myanmar": "6.0.0"
+  }
+}

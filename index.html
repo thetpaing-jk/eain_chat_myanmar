@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="my">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f6edd7" />
+    <meta name="description" content="အိမ်မှာရှိတဲ့ ပစ္စည်းတွေနဲ့ ချက်လို့ရမယ့် မြန်မာဟင်းတွေ ရှာပါ။" />
+    <title>လယ်မှအိုးဆီ · မြန်မာဟင်းချက်နည်း</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#pantry">ပစ္စည်းရွေးရန် ကျော်သွားပါ</a>
+    <header class="site-header" id="top">
+      <div class="header-inner">
+        <a class="brand" href="#top" aria-label="လယ်မှအိုးဆီ ပင်မစာမျက်နှာ">
+          <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+            <path d="M11 33c10-4 17-15 18-26M16 30c0-5-2-8-5-10-1 4 0 8 5 10ZM21 25c-1-5-3-8-7-9 0 5 2 8 7 9ZM25 20c-1-5-3-8-7-10 0 5 3 9 7 10ZM28 13c1-4 4-7 7-8 0 4-2 8-7 8ZM23 24c4-1 7-4 9-8-5 1-8 3-9 8ZM18 30c5 0 9-2 11-6-5 0-9 2-11 6Z"/>
+          </svg>
+          <span class="brand-wordmark"><span>လယ်မှအိုးဆီ</span><span class="brand-en" lang="en">Field to Pot</span></span>
+        </a>
+        <nav id="home-nav" aria-label="စာမျက်နှာလမ်းညွှန်">
+          <a href="#pantry">ပစ္စည်းရွေးရန်</a>
+          <a href="#recipes">ဟင်းချက်နည်းများ</a>
+        </nav>
+        <a id="recipe-back" class="action secondary-action recipe-back rice-stamp" href="/#recipes" hidden>← ဟင်းများသို့ ပြန်မယ်</a>
+      </div>
+    </header>
+
+    <main id="home-page">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <span class="hero-label">မြန်မာအိမ်ချက် ဟင်းများ</span>
+          <h1 id="hero-title"><span>ဒီနေ့</span> <span>ဘာဟင်း</span> <span>ချက်ကြမလဲ။</span></h1>
+          <p>အိမ်မှာရှိတာလေးတွေ ရွေးလိုက်ပါ။<br class="desktop-break" /> ချက်လို့ရမယ့် မြန်မာဟင်းတွေ ရှာပေးမယ်။</p>
+          <div class="hero-actions">
+            <a class="action hero-action rice-stamp" href="#pantry">ပစ္စည်းရွေးမယ်</a>
+          </div>
+        </div>
+        <div class="hero-art">
+          <div class="artwork">
+            <picture>
+              <source media="(max-width: 700px)" srcset="/images/myanmar-kitchen-small.webp" />
+              <img src="/images/myanmar-kitchen.webp" alt="မြန်မာမီးဖိုချောင်ထဲက မြေအိုးများ၊ ပြတင်းပေါက်အပြင်က ထန်းပင်နဲ့ စေတီ" width="1448" height="1086" fetchpriority="high" />
+            </picture>
+            <div class="chalkboard" role="group" aria-labelledby="daily-recipe-title">
+              <span id="daily-recipe-title" class="chalkboard-title">ဒီနေ့ ဟင်း</span>
+              <a id="daily-recipe-link" class="daily-recipe-link rice-stamp" href="#recipes" data-recipe-link hidden>
+                <span id="daily-recipe-name"></span>
+                <span class="daily-recipe-action">ချက်နည်း ကြည့်မယ် <span aria-hidden="true">↗</span></span>
+              </a>
+              <p id="daily-recipe-status" class="daily-recipe-status" role="status">ဟင်းစာရင်း ဖွင့်နေတယ်…</p>
+            </div>
+            <div class="art-note" aria-hidden="true">ထမင်းစားပြီးပြီလား<span>♥</span></div>
+          </div>
+        </div>
+      </section>
+
+      <div class="workspace">
+        <section class="pantry" id="pantry" aria-labelledby="pantry-title">
+          <div class="pantry-heading">
+            <h2 id="pantry-title">အိမ်မှာ ဘာရှိလဲ</h2>
+            <a id="ready-count" class="ready-count" href="#recipes" hidden></a>
+          </div>
+          <div class="pantry-tools">
+            <label class="search-field">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
+              <span class="sr-only">ပစ္စည်းအမည် ရှာရန်</span>
+              <input id="ingredient-search" type="search" placeholder="ပစ္စည်းအမည် ရှာမယ်" autocomplete="off" />
+            </label>
+            <div class="selection-bar" hidden>
+              <output id="selection-count" aria-live="polite"></output>
+              <button class="text-button" id="clear-selection" type="button">ပြန်ရှင်းမယ်</button>
+            </div>
+          </div>
+          <div class="ingredient-list" id="ingredient-list" role="group" aria-label="ဟင်းချက်ပစ္စည်းများ"></div>
+          <button class="text-button show-more" id="more-ingredients" type="button" hidden>နောက်ထပ် ပစ္စည်းတွေကြည့်မယ်</button>
+        </section>
+
+        <section class="recipes" id="recipes" aria-labelledby="recipe-title">
+          <div class="recipes-heading">
+            <h2 id="recipe-title" tabindex="-1">အလွယ်ချက်လို့ရတဲ့ ဟင်းများ</h2>
+            <p id="catalog-status" class="catalog-status" role="status"></p>
+          </div>
+          <p id="recipe-subtitle" class="recipe-subtitle">အိမ်မှာရှိတဲ့ ပစ္စည်းကို ရွေးလိုက်ရင် ကိုက်တဲ့ဟင်းတွေ ပြပေးမယ်။</p>
+          <div class="filters" role="group" aria-label="ဟင်းချက်နည်း စစ်ထုတ်ရန်" hidden>
+            <button type="button" data-filter="all" aria-pressed="true">အားလုံး</button>
+            <button type="button" data-filter="ready" aria-pressed="false">ချက်လို့ရ</button>
+            <button type="button" data-filter="near" aria-pressed="false">ပစ္စည်းလိုသေး</button>
+          </div>
+          <p class="sr-only" id="recipe-announcement" aria-live="polite"></p>
+          <div class="recipe-list" id="recipe-list"></div>
+          <div id="no-recipe-matches" class="recipe-empty" hidden>
+            <p>ကိုက်တဲ့ဟင်း မတွေ့သေးပါ</p>
+            <button class="text-button" id="reset-no-matches" type="button">ပြန်ရှင်းမယ်</button>
+          </div>
+          <nav id="recipe-pagination" class="recipe-pagination" aria-label="ဟင်းချက်နည်း စာမျက်နှာများ" hidden></nav>
+        </section>
+      </div>
+    </main>
+
+    <main id="recipe-page" class="recipe-page" aria-labelledby="detail-title" hidden></main>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <span>လယ်မှအိုးဆီ <span aria-hidden="true">·</span> <span lang="en">Field to Pot</span></span>
+        <a href="#top">အပေါ်သို့ ပြန်သွားမယ် <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-6 6 6-6 6 6"/></svg></a>
+      </div>
+    </footer>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

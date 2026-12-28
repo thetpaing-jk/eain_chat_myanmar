@@ -1,0 +1,16 @@
+begin;
+create extension if not exists pgtap with schema extensions;
+set local search_path = public, extensions;
+select plan(10);
+select has_table('public', 'categories', 'categories exists');
+select has_table('public', 'recipes', 'recipes exists');
+select has_table('public', 'ingredients', 'ingredients exists');
+select has_table('public', 'ingredient_aliases', 'ingredient aliases exists');
+select has_table('public', 'recipe_ingredients', 'recipe ingredients exists');
+select has_table('public', 'recipe_steps', 'recipe steps exists');
+select is((select count(*)::integer from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relname in ('categories','recipes','ingredients','ingredient_aliases','recipe_ingredients','recipe_steps') and c.relrowsecurity),6,'All six tables have RLS');
+select ok(not has_table_privilege('anon', 'public.recipes', 'INSERT'), 'Anonymous cannot create recipes');
+select ok(not has_table_privilege('authenticated', 'public.recipes', 'UPDATE'), 'Regular users cannot edit recipes');
+select ok(has_table_privilege('anon', 'public.recipes', 'SELECT'), 'Anonymous can read the published catalog under RLS');
+select * from finish();
+rollback;
