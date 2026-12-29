@@ -186,6 +186,8 @@ The user approved the AI-generated image workflow and asked to continue with the
 
 ## Open decisions and next work
 
+The home page has a full-width decorative band after the hero. CSS loops two equal Burmese phrase groups over 30 seconds and moves an original inline SVG clay pot back and forth over 24 seconds. Reduced motion displays one static phrase group and centers the pot. The local browser confirmed placement, widths, colors, timing, and reduced-motion rules. The Vite build passed.
+
 1. Cook-test representative recipes and revise timing or quantities based on results. The current 100 entries are editorially reviewed.
 2. Preserve existing slugs and editorial edits when updating catalog content.
 3. Continue checking the frontend matching flow with realistic kitchen selections as the catalog changes.

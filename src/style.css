@@ -121,6 +121,44 @@ svg { display: block; width: 1.2rem; height: 1.2rem; flex: 0 0 auto; fill: none;
 .art-note { position: absolute; top: 86.7%; left: 17.1%; width: 22.5%; text-align: center; font-size: clamp(.65rem, 1.1vw, 1.08rem); font-weight: 700; transform: rotate(-3deg); }
 .art-note span { display: block; color: var(--paprika); line-height: 1.2; }
 
+.kitchen-band {
+  overflow: hidden;
+  color: #fdf8ea;
+  background: #a8341f;
+  border-bottom: 2px solid #1c2340;
+}
+.kitchen-marquee { display: flex; width: max-content; animation: kitchen-marquee-loop 30s linear infinite; }
+.kitchen-marquee-group {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-around;
+  min-width: calc(100vw + 1px);
+  gap: clamp(.75rem, 3vw, 2.5rem);
+  padding: .6rem clamp(.75rem, 3vw, 2.5rem);
+  font-size: clamp(.9rem, 1.6vw, 1.3rem);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.kitchen-mascot-row { position: relative; height: 76px; margin-inline: clamp(.65rem, 2vw, 1.5rem); }
+.kitchen-mascot-travel { width: calc(100% - 64px); padding-top: 14px; animation: kitchen-pot-patrol 24s linear infinite; }
+.kitchen-mascot-facing { width: 64px; animation: kitchen-pot-turn 24s step-end infinite; }
+.kitchen-mascot { width: 64px; height: auto; color: #1c2340; stroke-width: 2.6; animation: kitchen-pot-bob .4s ease-in-out infinite; }
+.kitchen-mascot-leg { transform-box: fill-box; transform-origin: top; animation: kitchen-pot-step .4s ease-in-out infinite alternate; }
+.kitchen-mascot-leg:nth-child(2) { animation-delay: -.4s; }
+@keyframes kitchen-marquee-loop { to { transform: translateX(-50%); } }
+@keyframes kitchen-pot-patrol { 50% { transform: translateX(100%); } }
+@keyframes kitchen-pot-turn { 50% { transform: scaleX(-1); } }
+@keyframes kitchen-pot-bob { 50% { transform: translateY(-4px) rotate(2deg); } }
+@keyframes kitchen-pot-step { from { transform: rotate(-20deg); } to { transform: rotate(19deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .kitchen-marquee, .kitchen-mascot-travel, .kitchen-mascot-facing, .kitchen-mascot, .kitchen-mascot-leg { animation: none; }
+  .kitchen-marquee, .kitchen-marquee-group { width: 100%; min-width: 0; }
+  .kitchen-marquee-group { flex-wrap: wrap; justify-content: center; gap: .35rem .8rem; }
+  .kitchen-marquee-group + .kitchen-marquee-group { display: none; }
+  .kitchen-mascot-travel { width: 64px; margin-inline: auto; }
+}
+
 .workspace { padding-block: clamp(2.3rem, 4.4vw, 4.7rem) clamp(3.25rem, 6.2vw, 6rem); }
 .workspace h2 { font-size: clamp(1.75rem, 3.55vw, 3.5rem); font-weight: 700; letter-spacing: -.025em; line-height: 1.54; }
 .pantry { padding: clamp(1.05rem, 2.55vw, 2.45rem); border: 2px solid var(--ink); border-radius: 14px 19px 12px 14px; background: var(--cream); box-shadow: 7px 8px var(--ink); }
