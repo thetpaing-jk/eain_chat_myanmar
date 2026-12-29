@@ -2,7 +2,7 @@
 <html lang="my">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#f6edd7" />
     <meta name="description" content="အိမ်မှာရှိတဲ့ ပစ္စည်းတွေနဲ့ ချက်လို့ရမယ့် မြန်မာဟင်းတွေ ရှာပါ။" />
     <title>ထမင်းဝိုင်း · မြန်မာဟင်းချက်နည်း</title>
@@ -37,10 +37,9 @@
         </div>
         <div class="hero-art">
           <div class="artwork">
-            <picture>
-              <source media="(max-width: 700px)" srcset="/images/myanmar-kitchen-small.webp" />
-              <img src="/images/myanmar-kitchen.webp" alt="မြန်မာမီးဖိုချောင်ထဲက မြေအိုးများ၊ ပြတင်းပေါက်အပြင်က ထန်းပင်နဲ့ စေတီ" width="1448" height="1086" fetchpriority="high" />
-            </picture>
+            <img src="/images/myanmar-kitchen-steam-poster.webp" alt="မြန်မာမီးဖိုချောင်ထဲက မြေအိုးများ၊ ပြတင်းပေါက်အပြင်က ထန်းပင်နဲ့ စေတီ" width="1920" height="1080" fetchpriority="high" />
+            <video class="hero-motion" poster="/images/myanmar-kitchen-steam-poster.webp" muted loop playsinline preload="none" aria-hidden="true"
+              data-src="/images/myanmar-kitchen-steam.mp4"></video>
             <div class="chalkboard" role="group" aria-labelledby="daily-recipe-title">
               <span id="daily-recipe-title" class="chalkboard-title">ဒီနေ့ ဟင်း</span>
               <a id="daily-recipe-link" class="daily-recipe-link rice-stamp" href="#recipes" data-recipe-link hidden>
@@ -107,8 +106,31 @@
               <button class="text-button" id="clear-selection" type="button">ပြန်ရှင်းမယ်</button>
             </div>
           </div>
-          <div class="ingredient-list" id="ingredient-list" role="group" aria-label="ဟင်းချက်ပစ္စည်းများ"></div>
-          <button class="text-button show-more" id="more-ingredients" type="button" hidden>နောက်ထပ် ပစ္စည်းတွေကြည့်မယ်</button>
+          <p id="staple-note" class="staple-note">ဆီနဲ့ ဆားကို ရှိပြီးသားလို့ ယူဆထားတယ်</p>
+          <div id="desktop-ingredient-chips" class="selected-ingredients desktop-ingredient-chips" role="group" aria-label="ရွေးထားတဲ့ ပစ္စည်းများ" hidden></div>
+          <div id="ingredient-categories" class="ingredient-categories" role="group" aria-label="ပစ္စည်း အမျိုးအစားများ"></div>
+          <div id="ingredient-list" role="group" aria-label="ဟင်းချက်ပစ္စည်းများ"></div>
+          <div class="mobile-pantry">
+            <button class="action secondary-action mobile-pantry-open" type="button" aria-haspopup="dialog" aria-controls="ingredient-sheet">
+              <span>အိမ်မှာ ဘာရှိလဲ</span><span id="mobile-ingredient-count"></span>
+            </button>
+            <div id="selected-ingredients" class="selected-ingredients" role="group" aria-label="ရွေးထားတဲ့ ပစ္စည်းများ" hidden></div>
+          </div>
+          <dialog id="ingredient-sheet" class="ingredient-sheet" aria-labelledby="ingredient-sheet-title">
+            <div class="ingredient-sheet-panel">
+              <header class="ingredient-sheet-header">
+                <h2 id="ingredient-sheet-title">ပစ္စည်းရွေးပါ</h2>
+                <button class="text-button" id="sheet-clear" type="button">ပြန်ရှင်းမယ်</button>
+                <button class="sheet-close" type="button" aria-label="ပိတ်မယ်" autofocus>×</button>
+              </header>
+              <div id="sheet-search"></div>
+              <div id="sheet-categories"></div>
+              <div class="ingredient-sheet-grid"></div>
+              <div class="ingredient-sheet-footer">
+                <button class="action" id="sheet-results" type="button">ဟင်းများ ကြည့်မယ်</button>
+              </div>
+            </div>
+          </dialog>
         </section>
 
         <section class="recipes" id="recipes" aria-labelledby="recipe-title">
@@ -117,6 +139,10 @@
             <p id="catalog-status" class="catalog-status" role="status"></p>
           </div>
           <p id="recipe-subtitle" class="recipe-subtitle">အိမ်မှာရှိတဲ့ ပစ္စည်းကို ရွေးလိုက်ရင် ကိုက်တဲ့ဟင်းတွေ ပြပေးမယ်။</p>
+          <div id="ingredient-suggestion" class="ingredient-suggestion" hidden>
+            <p aria-live="polite"></p>
+            <button class="text-button" type="button">ထည့်မယ်</button>
+          </div>
           <div class="filters" role="group" aria-label="ဟင်းချက်နည်း စစ်ထုတ်ရန်" hidden>
             <button type="button" data-filter="all" aria-pressed="true">အားလုံး</button>
             <button type="button" data-filter="ready" aria-pressed="false">ချက်လို့ရ</button>

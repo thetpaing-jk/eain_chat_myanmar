@@ -29,7 +29,19 @@ const emptyReset = document.querySelector('#reset-no-matches');
 const selectionBar = document.querySelector('.selection-bar');
 const count = document.querySelector('#selection-count');
 const readyCount = document.querySelector('#ready-count');
-const moreIngredients = document.querySelector('#more-ingredients');
+const mobilePantry = matchMedia('(width < 960px)');
+const pantryOpen = document.querySelector('.mobile-pantry-open');
+const mobileCount = document.querySelector('#mobile-ingredient-count');
+const ingredientChips = document.querySelector('#selected-ingredients');
+const desktopChips = document.querySelector('#desktop-ingredient-chips');
+const ingredientSheet = document.querySelector('#ingredient-sheet');
+const sheetGrid = ingredientSheet.querySelector('.ingredient-sheet-grid');
+const sheetCategories = document.querySelector('#ingredient-categories');
+const sheetResults = document.querySelector('#sheet-results');
+const suggestion = document.querySelector('#ingredient-suggestion');
+const suggestionText = suggestion.querySelector('p');
+const suggestionAdd = suggestion.querySelector('button');
+const searchField = search.closest('label');
 const pagination = document.querySelector('#recipe-pagination');
 const recipeTitle = document.querySelector('#recipe-title');
 const recipeSubtitle = document.querySelector('#recipe-subtitle');
@@ -41,16 +53,26 @@ const dailyStatus = document.querySelector('#daily-recipe-status');
 const announcement = document.querySelector('#recipe-announcement');
 const filters = [...document.querySelectorAll('[data-filter]')];
 const selected = new Set();
-const ingredientPageSize = 10;
 const recipePageSize = 6;
 const pantryOrder = ['ကြက်ဥ', 'ကြက်သား', 'ကြက်သွန်နီ', 'ကြက်သွန်ဖြူ', 'ခရမ်းချဉ်သီး', 'ချဉ်ပေါင်ရွက်', 'ပဲနီလေး', 'အာလူး', 'ငရုတ်သီး', 'ငရုတ်သီးစိမ်း', 'ဆီ'];
 const pantryRank = new Map(pantryOrder.map((name, index) => [name, index]));
 let catalog = sampleCatalog;
 let activeFilter = 'all';
-let ingredientLimit = ingredientPageSize;
 let recipePage = 1;
 let renderedPath;
 let catalogUnavailable = false;
+let ingredientCategory = 'all';
+let sheetClosing = false;
+let showSheetResults = false;
+let backdropPressed = false;
+let chipsExpanded = false;
+const openCategories = new Set();
+
+const categoryLabels = {
+  all: 'အားလုံး', vegetable: 'ဟင်းသီးဟင်းရွက်', protein: 'အသားနှင့် ဥ',
+  seafood: 'ငါးနှင့် ပင်လယ်စာ', legume: 'ပဲ', grain: 'ဆန်နှင့် ခေါက်ဆွဲ',
+  fruit: 'အသီးအနှံ', seasoning: 'အမွှေးအကြိုင်', pantry: 'အခြေခံပစ္စည်း', other: 'အခြား',
+};
 
 const normalize = (value) => value.normalize('NFC').trim().replace(/\s+/g, ' ').toLocaleLowerCase();
 const checkIcon = '<svg viewBox="0 0 20 20" aria-hidden="true"><path class="plus" d="M10 4v12M4 10h12"/><path class="check" d="m4 10 4 4 8-8"/></svg>';
@@ -60,16 +82,108 @@ function recipeHref(identifier) {
   return `/recipes/${encodeURIComponent(identifier)}`;
 }
 
+function pickerIngredients() {
+  return catalog.ingredients.filter(({ name }) => !stapleNames.has(name));
+}
+
+function ingredientTile(item) {
+  return `<button class="ingredient rice-stamp" type="button" data-id="${escape(item.id)}" aria-pressed="${selected.has(item.id)}"><span class="tile-toggle">${checkIcon}</span>${ingredientArtwork(item)}<span class="tile-label">${escape(item.name)}</span></button>`;
+}
+
+function ingredientGrid(items) {
+  return `<div class="ingredient-list">${items.map(ingredientTile).join('')}</div>`;
+}
+
 function renderIngredients() {
   const query = normalize(search.value);
-  const matches = catalog.ingredients.filter((item) => [item.name, ...item.aliases]
+  const matches = pickerIngredients().filter((item) => (
+    ingredientCategory === 'all' || ingredientCategory === categoryFor(item)
+  ) && [item.name, ...item.aliases]
     .some((label) => normalize(label).includes(query)))
     .sort((a, b) => (pantryRank.get(a.name) ?? pantryOrder.length) - (pantryRank.get(b.name) ?? pantryOrder.length));
 
-  ingredientList.innerHTML = matches.length
-    ? matches.slice(0, ingredientLimit).map((item) => `<button class="ingredient rice-stamp" type="button" data-id="${escape(item.id)}" aria-pressed="${selected.has(item.id)}"><span class="tile-toggle">${checkIcon}</span>${ingredientArtwork(item)}<span class="tile-label">${escape(item.name)}</span></button>`).join('')
-    : '<p class="empty">ပစ္စည်းအမည် မတွေ့ပါ။ တခြားအမည်နဲ့ ရှာကြည့်ပါ။</p>';
-  moreIngredients.hidden = ingredientLimit >= matches.length;
+  if (!matches.length) {
+    ingredientList.innerHTML = '<p class="empty">ပစ္စည်းအမည် မတွေ့ပါ။ တခြားအမည်နဲ့ ရှာကြည့်ပါ။</p>';
+    return;
+  }
+  if (query || ingredientCategory !== 'all') {
+    ingredientList.innerHTML = ingredientGrid(matches);
+    return;
+  }
+
+  const usage = new Map();
+  for (const recipe of catalog.recipes) {
+    for (const id of new Set(recipe.ingredients.map((item) => item.id))) usage.set(id, (usage.get(id) ?? 0) + 1);
+  }
+  const popular = [...matches].sort((a, b) => (usage.get(b.id) ?? 0) - (usage.get(a.id) ?? 0)).slice(0, 12);
+  const sections = Object.entries(categoryLabels).filter(([key]) => key !== 'all').map(([key, label]) => {
+    const items = matches.filter((item) => categoryFor(item) === key);
+    return items.length ? `<details class="ingredient-section" data-section="${key}"${openCategories.has(key) ? ' open' : ''}><summary>${label}</summary>${ingredientGrid(items)}</details>` : '';
+  });
+  ingredientList.innerHTML = `<p class="popular-ingredients-heading">အသုံးများတာ</p>${ingredientGrid(popular)}${sections.join('')}`;
+}
+
+function categoryFor(item) {
+  return Object.hasOwn(categoryLabels, item.category) ? item.category : 'other';
+}
+
+function renderIngredientCategories() {
+  const available = new Set(pickerIngredients().map(categoryFor));
+  if (!available.has(ingredientCategory)) ingredientCategory = 'all';
+  sheetCategories.innerHTML = Object.entries(categoryLabels).filter(([key]) => key === 'all' || available.has(key))
+    .map(([key, label]) => `<button type="button" data-category="${key}" aria-pressed="${key === ingredientCategory}">${label}</button>`).join('');
+}
+
+function renderSelection(ready) {
+  mobileCount.textContent = `${formatNumber(selected.size)} မျိုး`;
+  sheetResults.textContent = ready ? `ချက်လို့ရတဲ့ဟင်း ${formatNumber(ready)} မျိုး ကြည့်မယ်` : 'ဟင်းများ ကြည့်မယ်';
+  const row = mobilePantry.matches ? ingredientChips : desktopChips;
+  row.hidden = !selected.size;
+  row.innerHTML = pickerIngredients().filter(({ id }) => selected.has(id)).map(({ id, name }) => (
+    `<button type="button" data-remove="${escape(id)}" aria-label="${escape(name)} ဖယ်မယ်">${escape(name)} <span aria-hidden="true">×</span></button>`
+  )).join('');
+  if (row === desktopChips) fitDesktopChips();
+}
+
+function fitDesktopChips() {
+  if (mobilePantry.matches || desktopChips.hidden || !desktopChips.offsetWidth) return;
+  const chips = [...desktopChips.querySelectorAll('[data-remove]')];
+  desktopChips.querySelector('[data-expand-chips]')?.remove();
+  for (const chip of chips) chip.hidden = false;
+  if (!chips.length) return;
+  const rowLimit = chips[0].offsetTop + chips[0].offsetHeight + parseFloat(getComputedStyle(desktopChips).rowGap);
+  if (!chipsExpanded && chips.at(-1).offsetTop <= rowLimit) return;
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.dataset.expandChips = '';
+  toggle.setAttribute('aria-expanded', chipsExpanded);
+  desktopChips.append(toggle);
+  if (chipsExpanded) {
+    toggle.textContent = 'လျှော့ပြမယ်';
+    return;
+  }
+  let hidden = 0;
+  do {
+    chips[chips.length - ++hidden].hidden = true;
+    toggle.textContent = `+${formatNumber(hidden)}`;
+  } while (hidden < chips.length && toggle.offsetTop > rowLimit);
+  toggle.setAttribute('aria-label', `နောက်ထပ် ${formatNumber(hidden)} မျိုး ပြမယ်`);
+}
+
+function renderIngredientSuggestion(ranked, names) {
+  const gains = new Map();
+  if (selected.size) {
+    for (const { missing } of ranked) {
+      if (missing.length === 1) gains.set(missing[0], (gains.get(missing[0]) ?? 0) + 1);
+    }
+  }
+  const best = pickerIngredients().reduce((top, { id }) => (
+    (gains.get(id) ?? 0) > (gains.get(top) ?? 0) ? id : top
+  ), undefined);
+  suggestion.hidden = !best;
+  if (!best) return;
+  suggestionText.textContent = `${names.get(best)} ထည့်ရင် ဟင်း ${formatNumber(gains.get(best))} မျိုး ထပ်ရမယ်`;
+  suggestionAdd.dataset.id = best;
 }
 
 function matchBadge(missing, names) {
@@ -137,6 +251,8 @@ function renderRecipes() {
   readyCount.hidden = !matching;
   count.textContent = matching ? `${formatNumber(selected.size)} မျိုး ရွေးထားတယ်` : '';
   readyCount.textContent = matching ? `ချက်လို့ရတဲ့ဟင်း ${formatNumber(ready)} မျိုး` : '';
+  renderSelection(ready);
+  renderIngredientSuggestion(ranked, names);
   empty.hidden = !matching || matches.length > 0;
   renderRecipePagination(matches.length, start, end, pageCount);
   announcement.textContent = matching
@@ -168,30 +284,189 @@ function renderRecipes() {
 ingredientList.addEventListener('click', (event) => {
   const button = event.target.closest('.ingredient');
   if (!button) return;
-  const { id } = button.dataset;
+  toggleIngredient(button.dataset.id);
+});
+
+ingredientList.addEventListener('toggle', (event) => {
+  const section = event.target;
+  if (!section.matches('[data-section]')) return;
+  if (section.open) openCategories.add(section.dataset.section);
+  else openCategories.delete(section.dataset.section);
+}, true);
+
+function selectionStorageKey() {
+  return catalog === sampleCatalog ? 'htamin-waing:sample-ingredients' : 'htamin-waing:ingredients';
+}
+
+function restoreSelection(ids) {
+  const available = new Set(pickerIngredients().map(({ id }) => id));
+  selected.clear();
+  if (Array.isArray(ids)) for (const id of ids) if (available.has(id)) selected.add(id);
+}
+
+function saveSelection() {
+  try {
+    localStorage.setItem(selectionStorageKey(), JSON.stringify([...selected]));
+  } catch {
+    // The picker remains usable when browser storage is unavailable.
+  }
+}
+
+function toggleIngredient(id) {
   if (selected.has(id)) selected.delete(id);
   else selected.add(id);
-  button.setAttribute('aria-pressed', selected.has(id));
-  if (!selected.size) setFilter('all');
-  else {
-    recipePage = 1;
-    renderRecipes();
+  saveSelection();
+  for (const tile of ingredientList.querySelectorAll('.ingredient')) {
+    if (tile.dataset.id === id) tile.setAttribute('aria-pressed', selected.has(id));
   }
+  setFilter(selected.size ? activeFilter : 'all');
+}
+
+suggestionAdd.addEventListener('click', () => {
+  if (suggestion.hidden) return;
+  toggleIngredient(suggestionAdd.dataset.id);
+  if (suggestion.hidden) recipeTitle.focus({ preventScroll: true });
 });
 
 search.addEventListener('input', () => {
-  ingredientLimit = ingredientPageSize;
   renderIngredients();
+  if (mobilePantry.matches) sheetGrid.scrollTop = 0;
 });
+search.addEventListener('keydown', (event) => {
+  if (event.isComposing) return;
+  if (event.key === 'Enter') {
+    event.preventDefault();
+    ingredientList.querySelector('.ingredient')?.click();
+  } else if (event.key === 'Escape' && search.value) {
+    event.preventDefault();
+    search.value = '';
+    search.dispatchEvent(new Event('input'));
+  }
+});
+
 function resetSelection() {
   selected.clear();
-  renderIngredients();
+  chipsExpanded = false;
+  saveSelection();
+  for (const tile of ingredientList.querySelectorAll('.ingredient')) tile.setAttribute('aria-pressed', 'false');
   setFilter('all');
-  search.focus();
+  (mobilePantry.matches && !ingredientSheet.open ? pantryOpen : search).focus({ preventScroll: true });
 }
 
 clear.addEventListener('click', resetSelection);
 emptyReset.addEventListener('click', resetSelection);
+document.querySelector('#sheet-clear').addEventListener('click', resetSelection);
+
+function handleChipClick(event) {
+  const row = event.currentTarget;
+  if (event.target.closest('[data-expand-chips]')) {
+    chipsExpanded = !chipsExpanded;
+    fitDesktopChips();
+    (row.querySelector('[data-expand-chips]') ?? row.querySelector('[data-remove]'))?.focus();
+    return;
+  }
+  const chip = event.target.closest('[data-remove]');
+  if (!chip) return;
+  const index = [...row.children].indexOf(chip);
+  toggleIngredient(chip.dataset.remove);
+  const visible = [...row.children].filter((button) => !button.hidden);
+  (visible[index] ?? visible.at(-1) ?? (mobilePantry.matches ? pantryOpen : search)).focus();
+}
+ingredientChips.addEventListener('click', handleChipClick);
+desktopChips.addEventListener('click', handleChipClick);
+let desktopChipWidth;
+new ResizeObserver(([entry]) => {
+  if (entry.contentRect.width === desktopChipWidth) return;
+  desktopChipWidth = entry.contentRect.width;
+  fitDesktopChips();
+}).observe(desktopChips);
+
+sheetCategories.addEventListener('click', (event) => {
+  const button = event.target.closest('[data-category]');
+  if (!button) return;
+  ingredientCategory = button.dataset.category;
+  for (const pill of sheetCategories.children) pill.setAttribute('aria-pressed', pill === button);
+  renderIngredients();
+  sheetGrid.scrollTop = 0;
+});
+
+function closeIngredientSheet({ results = false } = {}) {
+  if (!ingredientSheet.open || sheetClosing) return;
+  showSheetResults = results;
+  if (history.state?.ingredientSheet) {
+    sheetClosing = true;
+    history.back();
+  } else {
+    finishIngredientSheet();
+  }
+}
+
+function finishIngredientSheet() {
+  if (!ingredientSheet.open) return;
+  ingredientSheet.close();
+  sheetClosing = false;
+  if (showSheetResults && !homePage.hidden) {
+    recipeTitle.focus({ preventScroll: true });
+    recipeTitle.scrollIntoView({ block: 'start' });
+  } else if (mobilePantry.matches && !homePage.hidden) {
+    pantryOpen.focus({ preventScroll: true });
+  }
+  showSheetResults = false;
+}
+
+function syncPantryLayout() {
+  const stapleNote = document.querySelector('#staple-note');
+  if (mobilePantry.matches) {
+    document.querySelector('#sheet-search').append(searchField, stapleNote);
+    document.querySelector('#sheet-categories').append(sheetCategories);
+    sheetGrid.append(ingredientList);
+  } else {
+    closeIngredientSheet();
+    pantry.querySelector('.pantry-tools').prepend(searchField);
+    desktopChips.before(stapleNote);
+    desktopChips.after(sheetCategories, ingredientList);
+  }
+  renderIngredientCategories();
+  renderIngredients();
+  renderRecipes();
+}
+
+function openIngredientSheet() {
+  if (ingredientSheet.open) return;
+  if (!history.state?.ingredientSheet) history.pushState({ ...history.state, ingredientSheet: true }, '');
+  backdropPressed = false;
+  ingredientSheet.showModal();
+}
+pantryOpen.addEventListener('click', openIngredientSheet);
+document.addEventListener('keydown', (event) => {
+  if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey || event.isComposing || homePage.hidden) return;
+  if (event.target.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) return;
+  event.preventDefault();
+  if (mobilePantry.matches) openIngredientSheet();
+  search.focus();
+});
+ingredientSheet.querySelector('.sheet-close').addEventListener('click', () => closeIngredientSheet());
+sheetResults.addEventListener('click', () => closeIngredientSheet({ results: true }));
+ingredientSheet.addEventListener('cancel', (event) => {
+  event.preventDefault();
+  closeIngredientSheet();
+});
+ingredientSheet.addEventListener('pointerdown', (event) => { backdropPressed = event.target === ingredientSheet; });
+ingredientSheet.addEventListener('click', (event) => {
+  if (backdropPressed && event.target === ingredientSheet) closeIngredientSheet();
+  backdropPressed = false;
+});
+ingredientSheet.addEventListener('keydown', (event) => {
+  if (event.key !== 'Tab') return;
+  const controls = [...ingredientSheet.querySelectorAll('button:not(:disabled), input:not(:disabled), summary')]
+    .filter((control) => control.getClientRects().length);
+  const first = controls[0];
+  const last = controls.at(-1);
+  if (document.activeElement !== (event.shiftKey ? first : last)) return;
+  event.preventDefault();
+  (event.shiftKey ? last : first).focus();
+});
+mobilePantry.addEventListener('change', syncPantryLayout);
 
 function setFilter(value) {
   activeFilter = value;
@@ -207,12 +482,6 @@ function renderFilterState() {
 for (const filter of filters) filter.addEventListener('click', () => setFilter(filter.dataset.filter));
 readyCount.addEventListener('click', () => setFilter('ready'));
 
-moreIngredients.addEventListener('click', () => {
-  const firstNew = ingredientLimit;
-  ingredientLimit += ingredientPageSize;
-  renderIngredients();
-  ingredientList.querySelectorAll('.ingredient')[firstNew]?.focus();
-});
 pagination.addEventListener('click', (event) => {
   const button = event.target.closest('button[data-page]');
   if (!button || button.disabled || Number(button.dataset.page) === recipePage) return;
@@ -223,29 +492,41 @@ pagination.addEventListener('click', (event) => {
 });
 
 const art = document.querySelector('.hero-art');
-const allowDrift = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
-art.addEventListener('pointermove', (event) => {
-  if (!allowDrift.matches) return;
-  const bounds = art.getBoundingClientRect();
-  const x = (event.clientX - bounds.left) / bounds.width - 0.5;
-  const y = (event.clientY - bounds.top) / bounds.height - 0.5;
-  art.style.setProperty('--drift-x', `${x * -13}px`);
-  art.style.setProperty('--drift-y', `${y * -9}px`);
-});
-art.addEventListener('pointerleave', () => {
-  art.style.removeProperty('--drift-x');
-  art.style.removeProperty('--drift-y');
-});
+const heroMotion = art.querySelector('.hero-motion');
+const allowHeroMotion = matchMedia('(prefers-reduced-motion: no-preference)');
+let heroInView = false;
 
-function showDailyRecipe() {
-  const recipe = dailyRecipe(catalog.recipes);
-  dailyLink.hidden = !recipe;
-  dailyStatus.hidden = Boolean(recipe);
-  if (!recipe) {
-    dailyStatus.textContent = 'ဒီနေ့ဟင်း မရနိုင်သေးပါ။';
+function syncHeroMotion() {
+  if (!allowHeroMotion.matches || !heroInView || document.hidden) {
+    heroMotion.pause();
+    if (!allowHeroMotion.matches) heroMotion.classList.remove('is-playing');
     return;
   }
-  const href = recipeHref(recipe.slug);
+
+  if (!heroMotion.getAttribute('src')) heroMotion.src = heroMotion.dataset.src;
+  heroMotion.play().catch(() => heroMotion.classList.remove('is-playing'));
+}
+
+heroMotion.addEventListener('playing', () => {
+  if (allowHeroMotion.matches && heroInView && !document.hidden) heroMotion.classList.add('is-playing');
+});
+heroMotion.addEventListener('error', () => heroMotion.classList.remove('is-playing'));
+allowHeroMotion.addEventListener('change', syncHeroMotion);
+document.addEventListener('visibilitychange', syncHeroMotion);
+new IntersectionObserver(([entry]) => {
+  heroInView = entry.isIntersecting;
+  syncHeroMotion();
+}).observe(art);
+
+let fallbackRecipe;
+function showDailyRecipe() {
+  const today = dailyRecipe(catalog.recipes);
+  const recipe = today ?? (fallbackRecipe ??= catalog.recipes[Math.floor(Math.random() * catalog.recipes.length)]);
+  dailyLink.hidden = !recipe;
+  dailyStatus.hidden = Boolean(recipe);
+  if (!recipe) return;
+  document.querySelector('#daily-recipe-title').textContent = today ? 'ဒီနေ့ ဟင်း' : 'စမ်းကြည့်မယ့် ဟင်း';
+  const href = recipeHref(recipe.slug ?? recipe.id);
   if (dailyLink.getAttribute('href') !== href) {
     dailyLink.setAttribute('href', href);
     dailyName.textContent = recipe.name;
@@ -254,17 +535,15 @@ function showDailyRecipe() {
 
 function saveHomeState(link) {
   history.replaceState({ ...history.state, home: {
-    selected: [...selected], activeFilter, ingredientLimit, recipePage, search: search.value,
+    selected: [...selected], activeFilter, recipePage, search: search.value,
     scroll: window.scrollY, pantryScroll: pantry.scrollTop, recipeId: link.closest('.recipe')?.dataset.id,
   } }, '');
 }
 
 function restoreHomeState(state) {
   if (state) {
-    selected.clear();
-    for (const id of state.selected) selected.add(id);
+    restoreSelection(state.selected);
     activeFilter = state.activeFilter;
-    ingredientLimit = state.ingredientLimit;
     recipePage = state.recipePage;
     search.value = state.search;
   }
@@ -364,7 +643,10 @@ recipeBack.addEventListener('click', (event) => {
   returnToRecipes();
 });
 
-window.addEventListener('popstate', renderRoute);
+window.addEventListener('popstate', () => {
+  if (location.pathname !== '/' || !history.state?.ingredientSheet || !mobilePantry.matches) finishIngredientSheet();
+  renderRoute();
+});
 window.addEventListener('pagehide', closeRecipeSuccess);
 window.addEventListener('hashchange', () => { if (legacyRecipe()) renderRoute(); });
 
@@ -393,6 +675,12 @@ async function start() {
     }
   }
   showDailyRecipe();
+  try {
+    restoreSelection(JSON.parse(localStorage.getItem(selectionStorageKey())));
+  } catch {
+    restoreSelection(null);
+  }
+  syncPantryLayout();
   renderRoute({ refresh: true });
   if (catalog !== sampleCatalog) {
     window.setInterval(showDailyRecipe, 30_000);

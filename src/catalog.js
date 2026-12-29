@@ -2,14 +2,14 @@ export const stapleNames = new Set(['ဆီ', 'ဆား']);
 
 export const sampleCatalog = {
   ingredients: [
-    ['egg', 'ကြက်ဥ', 'egg'], ['chicken', 'ကြက်သား', 'chicken'],
-    ['onion', 'ကြက်သွန်နီ', 'onion'], ['garlic', 'ကြက်သွန်ဖြူ', 'garlic'],
-    ['tomato', 'ခရမ်းချဉ်သီး', 'tomato'], ['roselle', 'ချဉ်ပေါင်ရွက်', 'roselle'],
-    ['lentil', 'ပဲနီလေး', 'red lentils'], ['potato', 'အာလူး', 'potato'],
-    ['chili', 'ငရုတ်သီး', 'chili'], ['oil', 'ဆီ', 'oil'],
-    ['rice', 'ထမင်း', 'cooked rice'], ['lime', 'သံပရာသီး', 'lime'], ['salt', 'ဆား', 'salt'],
-    ['water', 'ရေ', 'water'],
-  ].map(([id, name, english]) => ({ id, name, aliases: [english] })),
+    ['egg', 'ကြက်ဥ', 'egg', 'protein'], ['chicken', 'ကြက်သား', 'chicken', 'protein'],
+    ['onion', 'ကြက်သွန်နီ', 'onion', 'vegetable'], ['garlic', 'ကြက်သွန်ဖြူ', 'garlic', 'vegetable'],
+    ['tomato', 'ခရမ်းချဉ်သီး', 'tomato', 'vegetable'], ['roselle', 'ချဉ်ပေါင်ရွက်', 'roselle', 'vegetable'],
+    ['lentil', 'ပဲနီလေး', 'red lentils', 'legume'], ['potato', 'အာလူး', 'potato', 'vegetable'],
+    ['chili', 'ငရုတ်သီး', 'chili', 'seasoning'], ['oil', 'ဆီ', 'oil', 'pantry'],
+    ['rice', 'ထမင်း', 'cooked rice', 'grain'], ['lime', 'သံပရာသီး', 'lime', 'fruit'], ['salt', 'ဆား', 'salt', 'pantry'],
+    ['water', 'ရေ', 'water', 'pantry'],
+  ].map(([id, name, english, category]) => ({ id, name, category, aliases: [english] })),
   recipes: [
     {
       id: 'tomato-eggs', name: 'ခရမ်းချဉ်သီး ကြက်ဥမွှေ', minutes: 15,
