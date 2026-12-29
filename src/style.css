@@ -473,18 +473,18 @@ html:has(.recipe-success[open]) { overflow: hidden; }
   html:has(.ingredient-sheet[open]) { overflow: hidden; }
   .ingredient-sheet {
     position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none;
-    margin: 0; padding: 0; border: 0; overflow: hidden; color: var(--ink); background: transparent;
+    margin: 0; padding: 0; border: 0; overflow: clip; color: var(--ink); background: transparent;
   }
-  .ingredient-sheet[open] { display: grid; align-items: end; }
+  .ingredient-sheet[open] { display: grid; grid-template-columns: minmax(0, 1fr); align-items: end; }
   .ingredient-sheet::backdrop { background: rgb(28 35 64 / 65%); }
   .ingredient-sheet-panel {
-    display: grid; grid-template-rows: auto auto auto minmax(0, 1fr) auto;
-    height: 80svh; height: min(80svh, 100dvh); min-width: 0; overflow: hidden;
+    display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+    width: 100%; height: 80svh; height: min(80svh, 100dvh); min-width: 0; overflow: clip;
     border: 2px solid var(--ink); border-bottom: 0; border-radius: 20px 24px 0 0;
     background: var(--cream);
   }
   .ingredient-sheet-header {
-    display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: .45rem;
+    display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: .45rem;
     padding: .45rem .8rem;
   }
   .ingredient-sheet-header h2 { font-size: clamp(1.05rem, 4vw, 1.5rem); }
@@ -493,9 +493,10 @@ html:has(.recipe-success[open]) { overflow: hidden; }
   #sheet-search { padding: 0 .8rem .25rem; }
   #sheet-search .search-field { width: 100%; min-height: 44px; }
   #sheet-search input { min-height: 44px; }
+  #sheet-categories { min-width: 0; }
   .ingredient-categories { margin-inline: .55rem; margin-bottom: 0; }
   .ingredient-sheet-grid {
-    overflow: auto; overscroll-behavior: contain; padding: .75rem .9rem 1rem;
+    overflow: hidden auto; overscroll-behavior: contain; padding: .75rem .9rem 1rem;
     scrollbar-gutter: stable;
   }
   .ingredient-sheet-grid .ingredient-list {

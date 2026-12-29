@@ -31,6 +31,7 @@ const count = document.querySelector('#selection-count');
 const readyCount = document.querySelector('#ready-count');
 const mobilePantry = matchMedia('(width < 960px)');
 const pantryOpen = document.querySelector('.mobile-pantry-open');
+const heroPantryLink = document.querySelector('.hero-action');
 const mobileCount = document.querySelector('#mobile-ingredient-count');
 const ingredientChips = document.querySelector('#selected-ingredients');
 const desktopChips = document.querySelector('#desktop-ingredient-chips');
@@ -65,6 +66,7 @@ let ingredientCategory = 'all';
 let sheetClosing = false;
 let showSheetResults = false;
 let backdropPressed = false;
+let sheetTrigger = pantryOpen;
 let chipsExpanded = false;
 const openCategories = new Set();
 
@@ -409,7 +411,7 @@ function finishIngredientSheet() {
     recipeTitle.focus({ preventScroll: true });
     recipeTitle.scrollIntoView({ block: 'start' });
   } else if (mobilePantry.matches && !homePage.hidden) {
-    pantryOpen.focus({ preventScroll: true });
+    sheetTrigger.focus({ preventScroll: true });
   }
   showSheetResults = false;
 }
@@ -417,10 +419,12 @@ function finishIngredientSheet() {
 function syncPantryLayout() {
   const stapleNote = document.querySelector('#staple-note');
   if (mobilePantry.matches) {
+    heroPantryLink.setAttribute('aria-haspopup', 'dialog');
     document.querySelector('#sheet-search').append(searchField, stapleNote);
     document.querySelector('#sheet-categories').append(sheetCategories);
     sheetGrid.append(ingredientList);
   } else {
+    heroPantryLink.removeAttribute('aria-haspopup');
     closeIngredientSheet();
     pantry.querySelector('.pantry-tools').prepend(searchField);
     desktopChips.before(stapleNote);
@@ -431,13 +435,19 @@ function syncPantryLayout() {
   renderRecipes();
 }
 
-function openIngredientSheet() {
+function openIngredientSheet(trigger = pantryOpen) {
   if (ingredientSheet.open) return;
+  sheetTrigger = trigger;
   if (!history.state?.ingredientSheet) history.pushState({ ...history.state, ingredientSheet: true }, '');
   backdropPressed = false;
   ingredientSheet.showModal();
 }
-pantryOpen.addEventListener('click', openIngredientSheet);
+pantryOpen.addEventListener('click', () => openIngredientSheet());
+heroPantryLink.addEventListener('click', (event) => {
+  if (!mobilePantry.matches || !isPlainClick(event)) return;
+  event.preventDefault();
+  openIngredientSheet(heroPantryLink);
+});
 document.addEventListener('keydown', (event) => {
   if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey || event.isComposing || homePage.hidden) return;
   if (event.target.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) return;

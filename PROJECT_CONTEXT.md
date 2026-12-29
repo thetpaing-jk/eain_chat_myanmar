@@ -186,6 +186,10 @@ The user approved the AI-generated image workflow and asked to continue with the
 
 ## Open decisions and next work
 
+Fixed mobile ingredient-sheet clipping by constraining both dialog grid widths and keeping horizontal overflow inside the category rail. Local browser checks at 320px and 390px verified the header, search, three-column grid, and results button remain inside the sheet after moving focus through the category pills. The Vite build passed.
+
+The mobile picker button reads “အိမ်မှာရှိတာတွေရွှေးမယ်”. The hero action opens the same sheet below 960px and keeps its pantry anchor on desktop. Browser checks at 390px and 1100px verified both behaviors and focus return to the hero action after closing the sheet. The Vite build passed.
+
 The home page has a full-width decorative band after the hero. CSS loops two equal Burmese phrase groups over 30 seconds and moves an original inline SVG clay pot back and forth over 24 seconds. Reduced motion displays one static phrase group and centers the pot. The local browser confirmed placement, widths, colors, timing, and reduced-motion rules. The Vite build passed.
 
 The homepage hero uses the user-supplied five-second steam video as a muted inline loop. At 960px and above, the video fills a full-width 16:9 scene with the copy over its left wallpaper. Below 960px the copy stacks above the 16:9 scene. The chalkboard and paper sign use percentage anchors. A 1920×1080 still from the same clip matches the video framing while loading, on failure, and when reduced motion is enabled. Playback starts in view and pauses when offscreen or in a hidden tab.
