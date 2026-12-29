@@ -186,6 +186,8 @@ The user approved the AI-generated image workflow and asked to continue with the
 
 ## Open decisions and next work
 
+The 100 verified seed recipes now include a beginner preparation and heat guide, estimated preparation and cooking times, and a dish-specific doneness check. Existing ingredient amounts and cooking instructions are preserved. A guarded migration adds the two guidance steps to existing verified recipes, keeps their original instruction rows, and rejects unexpected prior edits. The offline onion-lentils sample also has measured, timed steps. Source validation compared all 100 recipes to the prior catalog. The migration ran on local Supabase and its public frontend loader returned 100 recipes and 409 steps. The Vite build and all 10 database checks passed. The timing estimates are editorial guidance and have not been cook-tested.
+
 Fixed mobile ingredient-sheet clipping by constraining both dialog grid widths and keeping horizontal overflow inside the category rail. Local browser checks at 320px and 390px verified the header, search, three-column grid, and results button remain inside the sheet after moving focus through the category pills. The Vite build passed.
 
 The mobile picker button reads “အိမ်မှာရှိတာတွေရွှေးမယ်”. The hero action opens the same sheet below 960px and keeps its pantry anchor on desktop. Browser checks at 390px and 1100px verified both behaviors and focus return to the hero action after closing the sheet. The Vite build passed.
