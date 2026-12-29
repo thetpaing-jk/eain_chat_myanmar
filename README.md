@@ -1,4 +1,4 @@
-# လယ်မှအိုးဆီ · Myanmar Recipes
+# ထမင်းဝိုင်း · Myanmar Recipes
 
 Choose the ingredients you have, see which Myanmar dishes you can cook and what's missing, and open the cooking steps. The Burmese-first frontend reads verified recipes from the project's Supabase catalog.
 

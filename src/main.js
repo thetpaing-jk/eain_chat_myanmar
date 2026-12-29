@@ -314,7 +314,7 @@ function renderRoute({ refresh = false } = {}) {
   const onHome = path === '/';
   updateNavigation(onHome);
   if (onHome) {
-    document.title = 'လယ်မှအိုးဆီ · မြန်မာဟင်းချက်နည်း';
+    document.title = 'ထမင်းဝိုင်း · မြန်မာဟင်းချက်နည်း';
     restoreHomeState(history.state?.home);
     return;
   }
@@ -322,12 +322,12 @@ function renderRoute({ refresh = false } = {}) {
   const identifier = /^\/recipes\/([a-z0-9]+(?:-[a-z0-9]+)*)\/?$/i.exec(path)?.[1];
   const recipe = identifier && catalog.recipes.find(({ id, slug }) => slug === identifier || id === identifier);
   if (recipe) {
-    document.title = `${recipe.name} · လယ်မှအိုးဆီ`;
+    document.title = `${recipe.name} · ထမင်းဝိုင်း`;
     const recipeSelection = new Set(history.state?.selected ?? selected);
     renderRecipeDetail(recipePageView, recipe, new Map(catalog.ingredients.map((item) => [item.id, item.name])), recipeSelection, returnToRecipes);
   } else {
     const message = catalogUnavailable && identifier ? 'ဟင်းချက်နည်းစာရင်း ချိတ်မရပါ။' : 'ချက်နည်း မတွေ့ပါ။';
-    document.title = `${message} · လယ်မှအိုးဆီ`;
+    document.title = `${message} · ထမင်းဝိုင်း`;
     recipePageView.innerHTML = `<div class="recipe-route-message"><h1 id="detail-title" tabindex="-1">${message}</h1></div>`;
   }
   window.scrollTo({ top: 0, behavior: 'instant' });

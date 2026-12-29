@@ -1,4 +1,6 @@
-# လယ်မှအိုးဆီ — Myanmar Recipes Project Context
+# ထမင်းဝိုင်း — Myanmar Recipes Project Context
+
+The website now uses the Burmese name **ထမင်းဝိုင်း** and the English transliteration **Htamin Waing**. The rename covers the header, footer, accessibility label, and browser titles for home and recipe routes. The Vite build passed.
 
 **Last synchronized:** 2026-12-28 (Asia/Bangkok). This handoff summarizes the planning conversation and the existing project files for future chats. It is not a guarantee of the current live database state.
 
@@ -123,7 +125,7 @@ Suggested implementation: prepare original or rights-cleared Burmese recipes and
 
 ## Design direction
 
-Read `DESIGN.md` for the detailed contract. The current **လယ်မှအိုးဆီ** design follows the user's `Main.png` reference: a hand-drawn Myanmar kitchen, paper cream, paprika red and cobalt blue, ingredient tiles, recipe cards, and tactile hover and press effects with reduced-motion support.
+Read `DESIGN.md` for the detailed contract. The current **ထမင်းဝိုင်း** design follows the user's `Main.png` reference: a hand-drawn Myanmar kitchen, paper cream, paprika red and cobalt blue, ingredient tiles, recipe cards, and tactile hover and press effects with reduced-motion support.
 
 The header uses the original rice-stalk mark beside the wordmark. Its sway responds to hover and keyboard focus and respects reduced motion. Browser checks verified the interaction and the 320-pixel header layout. The frontend build passed.
 
@@ -191,6 +193,10 @@ The user approved the AI-generated image workflow and asked to continue with the
 5. The local recipe image catalog is complete. Any future hosted image transfer belongs with the deployment work below.
 6. Later: deploy frontend (Vercel proposed) and migrate to hosted Supabase; handle public keys, storage assets, verified content, and policies separately. No deployment until explicitly requested.
 
-Production preparation started after the user raised deployment. Added a Vercel rewrite for direct recipe routes and excluded local environment files and review sources from Vercel uploads. The local build passed and contains 100 WebPs. The workspace has no linked Vercel or hosted Supabase project. Production schema, catalog, assets, and frontend verification require the target projects.
+Production preparation started after the user raised deployment. The Vercel rewrite supports direct recipe routes and upload exclusions cover local environment files and review sources. The local build passed and contains 100 WebPs. GitHub `thetpaing-jk/eain_chat_myanmar` main was verified at `5ba9f54`.
+
+Hosted Supabase project `hitiswoephxwfcejzzbj` is linked. Reviewed the dry run, applied the initial schema migration and both verified catalog seeds, and uploaded the 100 WebPs to the public `recipe-images` bucket. Linked each recipe by exact slug. Verified the production public API returned 100 recipes and all 100 WebPs matched the manifest hashes.
+
+Vercel project `thetpaing-jks-projects/eain_chat_myanmar` is linked. Set the production Supabase URL and publishable key and redeployed to `https://eainchatmyanmar.vercel.app/`. Verified the live bundle points to hosted Supabase, its public client key serves all 100 recipes and image links, and the direct mohinga route and hosted image return HTTP 200.
 
 When finishing a meaningful task, update this file with exact changes, validation evidence, blockers, and the next task. Preserve another chat's edits and do not rely solely on remembered conversation history.

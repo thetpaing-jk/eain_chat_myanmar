@@ -1,4 +1,4 @@
-# လယ်မှအိုးဆီ
+# ထမင်းဝိုင်း
 
 The user-provided `Main.png` sets the current direction. The first viewport pairs oversized Burmese type and two tactile buttons with a hand-drawn Myanmar kitchen. From 960px up, a 320px sticky pantry scrolls internally with three ingredient tiles per row. Recipe cards use two columns alongside it, with solid-color bowl illustrations and readable match labels. The layout stacks below 960px.
 
