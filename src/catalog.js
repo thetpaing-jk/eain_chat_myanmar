@@ -107,7 +107,7 @@ export async function loadCatalog(baseUrl, publishableKey) {
 
   const [ingredients, recipes] = await Promise.all([
     get('ingredients', 'id,name_mm,name_en,category,ingredient_aliases(alias)', 'name_mm'),
-    get('recipes', 'id,slug,name_mm,description_mm,cook_minutes,image_url,difficulty,servings,recipe_ingredients(ingredient_id,quantity,unit,quantity_text,role,sort_order),recipe_steps(step_number,instruction_mm)', 'name_mm'),
+    get('recipes', 'id,slug,name_mm,description_mm,prep_minutes,cook_minutes,kcal_per_serving,image_url,difficulty,servings,recipe_ingredients(ingredient_id,quantity,unit,quantity_text,role,sort_order),recipe_steps(step_number,instruction_mm)', 'name_mm'),
   ]);
   const usedIngredients = new Set(recipes.flatMap((recipe) => recipe.recipe_ingredients.map((item) => item.ingredient_id)));
 
@@ -118,7 +118,9 @@ export async function loadCatalog(baseUrl, publishableKey) {
     })),
     recipes: recipes.map((row) => ({
       id: row.id, slug: row.slug, name: row.name_mm, description: row.description_mm,
-      minutes: row.cook_minutes,
+      minutes: row.cook_minutes === 0 ? row.prep_minutes ?? 0 : row.cook_minutes,
+      prepOnly: row.cook_minutes === 0 && row.prep_minutes > 0,
+      kcalPerServing: row.kcal_per_serving,
       imageUrl: row.image_url, difficulty: row.difficulty, servings: row.servings,
       ingredients: [...row.recipe_ingredients].sort((a, b) => a.sort_order - b.sort_order).map((item) => ({
         id: item.ingredient_id,

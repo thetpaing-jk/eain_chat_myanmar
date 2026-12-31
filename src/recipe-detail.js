@@ -30,8 +30,10 @@ export function renderRecipeDetail(container, recipe, names, selected, returnToR
         <h1 id="detail-title" tabindex="-1">${title}</h1>
         ${recipe.description ? `<p>${escape(recipe.description)}</p>` : ''}
         <div class="detail-meta">
-          ${recipe.minutes == null ? '' : `<span class="detail-time">ချက်ချိန် ${formatNumber(recipe.minutes)} မိနစ်</span>`}
+          ${recipe.minutes == null ? '' : `<span class="detail-time">${recipe.prepOnly ? 'ပြင်ဆင်ချိန်' : 'ချက်ချိန်'} ${formatNumber(recipe.minutes)} မိနစ်</span>`}
           ${difficulty ? `<span class="detail-difficulty">အဆင့် − ${difficulty}</span>` : ''}
+          ${Number.isInteger(recipe.kcalPerServing) && recipe.kcalPerServing >= 0
+            ? `<span class="detail-time">တစ်ပွဲစာ ခန့်မှန်း ${formatNumber(recipe.kcalPerServing)} kcal</span>` : ''}
         </div>
       </div>
       <div class="detail-photo">
